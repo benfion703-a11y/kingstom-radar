@@ -1,1 +1,115 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>KINGSTOM RADAR</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px 12px;background:#111;border-bottom:1px solid #d6ad55}
+h1{color:#d6ad55;letter-spacing:4px;margin:5px;font-size:27px}
+header p{color:#aaa;margin:8px 0 0}
+nav{display:flex;overflow-x:auto;gap:22px;padding:17px;background:#171717}
+nav a{color:#d6ad55;text-decoration:none;font-weight:bold;white-space:nowrap}
+main{padding:16px}
+.hero{padding:22px;background:linear-gradient(130deg,#392c17,#151515);border:1px solid #8a6c32;border-radius:15px}
+.hero h2{color:#e2bd69;margin-top:0}
+.hero p{color:#ddd;line-height:1.5}
+h2{color:#d6ad55}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:#181818;border:1px solid #514024;border-radius:12px;padding:17px 8px;text-align:center;color:#e3c16e;font-weight:bold;cursor:pointer}
+.tile span{display:block;font-size:28px;margin-bottom:9px}
+#map{height:340px;border-radius:13px;border:1px solid #d6ad55;margin-top:12px}
+button{background:#d6ad55;color:#111;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;font-size:15px}
+#statut{color:#aaa;font-size:13px;margin-top:12px}
+footer{text-align:center;color:#777;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>👑 KINGSTOM RADAR</h1>
+<p>Le monde utile autour de vous</p>
+</header>
+
+<nav>
+<a href="#radars">RADARS</a>
+<a href="#carte">CARTE</a>
+<a href="#apropos">À PROPOS</a>
+</nav>
+
+<main>
+<div class="hero">
+<h2>📡 Votre radar est prêt</h2>
+<p>Découvrez les commerces, les bonnes affaires, les services et les lieux intéressants autour de vous.</p>
+<strong> KINGSTOM RADAR · EXPLOREZ AUTREMENT</strong>
+</div>
+
+<section id="radars">
+<h2>CHOISIR UN RADAR</h2>
+<div class="grid">
+<div class="tile" onclick="choisir('Stations-service')"><span>⛽</span>STATIONS</div>
+<div class="tile" onclick="choisir('Restaurants')"><span>🍔</span>RESTAURANTS</div>
+<div class="tile" onclick="choisir('Commerces')"><span>🛍️</span>COMMERCES</div>
+<div class="tile" onclick="choisir('Parkings')"><span>🚗</span>PARKINGS</div>
+<div class="tile" onclick="choisir('Services')"><span>🏥</span>SERVICES</div>
+<div class="tile" onclick="choisir('Loisirs')"><span>🎉</span>LOISIRS</div>
+</div>
+</section>
+
+<section id="carte">
+<h2>🗺️ RADAR EN DIRECT</h2>
+<button onclick="localiser()">📍 ME LOCALISER</button>
+<p id="statut">Choisis un radar puis autorise la localisation.</p>
+<div id="map"></div>
+</section>
+
+<section id="apropos">
+<h2>👑 KINGSTOM</h2>
+<p style="color:#aaa">Une nouvelle façon de découvrir ce qui se trouve autour de vous.</p>
+</section>
+</main>
+
+<footer>© KINGSTOM RADAR</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map;
+let positionRadar=null;
+let radarChoisi="Restaurants";
+
+function choisir(nom){
+ radarChoisi=nom;
+ document.getElementById("statut").textContent="Radar sélectionné : "+nom+". Appuie sur ME LOCALISER.";
+}
+
+function localiser(){
+ if(!navigator.geolocation){
+  document.getElementById("statut").textContent="Géolocalisation indisponible.";
+  return;
+ }
+ document.getElementById("statut").textContent="Recherche de votre position...";
+ navigator.geolocation.getCurrentPosition(position=>{
+  const lat=position.coords.latitude;
+  const lon=position.coords.longitude;
+  positionRadar=[lat,lon];
+  if(!map){
+   map=L.map("map").setView(positionRadar,14);
+   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:"© OpenStreetMap"
+   }).addTo(map);
+  }
+  map.setView(positionRadar,14);
+  L.marker(positionRadar).addTo(map).bindPopup("Vous êtes ici").openPopup();
+  document.getElementById("statut").textContent="Position trouvée ! Radar "+radarChoisi+" prêt à évoluer.";
+ },()=>{
+  document.getElementById("statut").textContent="Autorise la localisation dans les réglages de Safari.";
+ });
+}
+</script>
+</body>
+</html>
+
